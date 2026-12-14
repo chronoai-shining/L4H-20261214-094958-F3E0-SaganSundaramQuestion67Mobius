@@ -1,0 +1,136 @@
+{
+  "clauses": [
+    {
+      "excerpt": "Bruce E. Sagan and Sheila Sundaram, Ordered set partition posets, arXiv:2506.23355v3. Section 6, Question 6.7, first sentence on printed and PDF page 41. The preceding paragraph on page 40 specifies the modulus and adjoined bottom.",
+      "id": "source-question",
+      "lean_fragment": "noncomputable def wishpool_target_prop : Prop := by\n  classical\n  exact ∀ (d r n : ℕ), 1 < r → r < d →\n    ∀ x z : SaganSundaram67Poset d r n, x ≤ z →\n      (∑ y ∈ (Finset.univ.filter fun y => x ≤ y ∧ y ≤ z),\n        saganSundaram67Formula y z) = (if x = z then 1 else 0)",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "Take integers $n\\ge 0$ and $1<r<d$. A genuine element is a sequence of nonempty, pairwise disjoint blocks with union $[n]=\\{1,\\ldots,n\\}$ and each block size congruent to $r$ modulo $d$. Refinement means grouping consecutive blocks in order. This is the order induced from all ordered set partitions. Adjoin a fresh bottom $\\hat0$ below every genuine element. For $n=0$ the poset consists of $\\hat0$ alone. A one-block element exists when $n>0$ and $n\\equiv r\\pmod d$.",
+      "id": "domain-and-empty-carrier",
+      "lean_fragment": "def saganSundaram67Valid (d r n : ℕ) (cuts : Finset (Finset (Fin n))) : Prop :=\n  0 < n ∧\n    (∀ a ∈ cuts, a.Nonempty ∧ a ≠ Finset.univ) ∧\n    (∀ a ∈ cuts, ∀ b ∈ cuts, a ⊆ b ∨ b ⊆ a) ∧\n    (∀ p ∈ saganSundaram67Gaps cuts, (p.2.card - p.1.card) % d = r)\n\n/-- A coarsening forgets cuts. The new bottom is supplied by `WithBot`. -/\nabbrev SaganSundaram67Poset (d r n : ℕ) :=\n  WithBot {cuts : OrderDual (Finset (Finset (Fin n))) // saganSundaram67Valid d r n cuts}",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "A genuine element is a sequence of nonempty, pairwise disjoint blocks with union $[n]=\\{1,\\ldots,n\\}$ and each block size congruent to $r$ modulo $d$.",
+      "id": "ordered-partitions-and-gaps",
+      "lean_fragment": "def saganSundaram67Endpoints {n : ℕ} (cuts : Finset (Finset (Fin n))) :\n    Finset (Finset (Fin n)) :=\n  insert ∅ (insert Finset.univ cuts)\n\n/-- A block is the difference between two successive prefixes. -/\nnoncomputable def saganSundaram67Gaps {n : ℕ} (cuts : Finset (Finset (Fin n))) :\n    Finset (Finset (Fin n) × Finset (Fin n)) := by\n  classical\n  let endpoints := saganSundaram67Endpoints cuts\n  exact (endpoints.product endpoints).filter fun (a, b) =>\n    a ⊂ b ∧ ¬ ∃ c ∈ endpoints, a ⊂ c ∧ c ⊂ b\n\ndef saganSundaram67Valid (d r n : ℕ) (cuts : Finset (Finset (Fin n))) : Prop :=\n  0 < n ∧\n    (∀ a ∈ cuts, a.Nonempty ∧ a ≠ Finset.univ) ∧\n    (∀ a ∈ cuts, ∀ b ∈ cuts, a ⊆ b ∨ b ⊆ a) ∧\n    (∀ p ∈ saganSundaram67Gaps cuts, (p.2.card - p.1.card) % d = r)",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "Refinement means grouping consecutive blocks in order. This is the order induced from all ordered set partitions. Adjoin a fresh bottom $\\hat0$ below every genuine element.",
+      "id": "refinement-and-adjoined-bottom",
+      "lean_fragment": "/-- A coarsening forgets cuts. The new bottom is supplied by `WithBot`. -/\nabbrev SaganSundaram67Poset (d r n : ℕ) :=\n  WithBot {cuts : OrderDual (Finset (Finset (Fin n))) // saganSundaram67Valid d r n cuts}",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "What is the Möbius function of this poset? Prove the following exact formula for every interval. Define\n$$\nq=\\frac{d}{\\gcd(d,r)},\\qquad F_q(m)=(-1)^m\\frac{\\binom{qm}{m}}{(q-1)m+1}.\n$$",
+      "id": "signed-fuss-catalan-factor",
+      "lean_fragment": "def saganSundaram67Factor (q m : ℕ) : ℤ :=\n  (-1 : ℤ) ^ m * Int.ofNat ((q * m).choose m / ((q - 1) * m + 1))",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "For genuine partitions $\\pi\\le\\omega=(B_1,\\ldots,B_\\ell)$, let $t_j$ be the number of blocks of $\\pi$ contained in $B_j$. Then $t_j\\equiv1\\pmod q$ and\n$$\n\\mu(\\pi,\\omega)=\\prod_{j=1}^{\\ell}F_q\\!\\left(\\frac{t_j-1}{q}\\right).\n$$",
+      "id": "genuine-interval-product",
+      "lean_fragment": "  let q := d / Nat.gcd d r\n  exact if x ≤ y then\n    match x, y with\n    | none, none => 1\n    | some _, none => 0\n    | none, some b =>\n        -(∏ p ∈ saganSundaram67Gaps b.val,\n          saganSundaram67BlockSum d r q (p.2.card - p.1.card))\n    | some a, some b =>\n        ∏ p ∈ saganSundaram67Gaps b.val,\n          saganSundaram67Factor q\n            (((a.val : Finset (Finset (Fin n))).filter\n              (fun c => p.1 ⊂ c ∧ c ⊂ p.2)).card / q)\n  else 0",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "For every positive $s\\equiv r\\pmod d$, define\n$$\nT_{d,r}(s)=\n\\sum_{\\substack{k\\ge1,\\ a_1+\\cdots+a_k=s\\\\a_i\\ge1,\\ a_i\\equiv r\\pmod d}}\n\\frac{s!}{a_1!\\cdots a_k!}\\,\nF_q\\!\\left(\\frac{k-1}{q}\\right).\n$$\nwhere the sum is over ordered lists of sizes and $k\\equiv1\\pmod q$ for each summand.",
+      "id": "multinomial-block-sum",
+      "lean_fragment": "noncomputable def saganSundaram67BlockSum (d r q s : ℕ) : ℤ := by\n  classical\n  exact ∑ k ∈ Finset.Icc 1 s,\n    saganSundaram67Factor q ((k - 1) / q) *\n      (∑ sizes : Fin k → Fin (s + 1),\n        if (∀ i, 0 < (sizes i).val ∧ (sizes i).val % d = r) ∧\n            (∑ i, (sizes i).val) = s then\n          Int.ofNat (s.factorial / ∏ i, ((sizes i).val).factorial)\n        else 0)",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "For a genuine upper endpoint $\\omega=(B_1,\\ldots,B_\\ell)$ we have\n$$\n\\mu(\\hat0,\\omega)=-\\prod_{j=1}^{\\ell}T_{d,r}(|B_j|).\n$$",
+      "id": "adjoined-bottom-product",
+      "lean_fragment": "    | none, some b =>\n        -(∏ p ∈ saganSundaram67Gaps b.val,\n          saganSundaram67BlockSum d r q (p.2.card - p.1.card))",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "Also $\\mu(\\hat0,\\hat0)=1$. Extend by zero on pairs $x\\nleq y$.",
+      "id": "diagonal-and-zero-extension",
+      "lean_fragment": "  exact if x ≤ y then\n    match x, y with\n    | none, none => 1\n    | some _, none => 0\n    | none, some b =>\n        -(∏ p ∈ saganSundaram67Gaps b.val,\n          saganSundaram67BlockSum d r q (p.2.card - p.1.card))\n    | some a, some b =>\n        ∏ p ∈ saganSundaram67Gaps b.val,\n          saganSundaram67Factor q\n            (((a.val : Finset (Finset (Fin n))).filter\n              (fun c => p.1 ⊂ c ∧ c ⊂ p.2)).card / q)\n  else 0",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "In particular, when the one-block top exists, $\\mu(\\hat0,([n]))=-T_{d,r}(n)$.",
+      "id": "one-block-top",
+      "lean_fragment": "/-- The proposed value at every pair, extended by zero off the order relation. -/\nnoncomputable def saganSundaram67Formula {d r n : ℕ}\n    (x y : SaganSundaram67Poset d r n) : ℤ := by\n  classical\n  let q := d / Nat.gcd d r\n  exact if x ≤ y then\n    match x, y with\n    | none, none => 1\n    | some _, none => 0\n    | none, some b =>\n        -(∏ p ∈ saganSundaram67Gaps b.val,\n          saganSundaram67BlockSum d r q (p.2.card - p.1.card))\n    | some a, some b =>\n        ∏ p ∈ saganSundaram67Gaps b.val,\n          saganSundaram67Factor q\n            (((a.val : Finset (Finset (Fin n))).filter\n              (fun c => p.1 ⊂ c ∧ c ⊂ p.2)).card / q)\n  else 0",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "What is the Möbius function of this poset? Prove the following exact formula for every interval. Define",
+      "id": "zeta-inversion",
+      "lean_fragment": "/-- The explicit formula is the inverse of the zeta function. Since the\nformula vanishes off the order relation, the interval sum suffices. -/\nnoncomputable def wishpool_target_prop : Prop := by\n  classical\n  exact ∀ (d r n : ℕ), 1 < r → r < d →\n    ∀ x z : SaganSundaram67Poset d r n, x ≤ z →\n      (∑ y ∈ (Finset.univ.filter fun y => x ≤ y ∧ y ≤ z),\n        saganSundaram67Formula y z) = (if x = z then 1 else 0)",
+      "source": "README.md"
+    }
+  ],
+  "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+  },
+  "kind": "open-question",
+  "producer_operation": "site-publication-853dc94ef067d19811379fc0a35a5241aa21023f",
+  "reading": {
+    "en": {
+      "contribution": "For two genuine partitions, the formula uses one signed Fuss–Catalan factor for each block of the upper partition. When the lower endpoint is the adjoined bottom, each upper block contributes a weighted sum over its ordered refinements. This gives all interval values, including in a poset with no one-block top.",
+      "credit": "Bruce E. Sagan and Sheila Sundaram posed the question and established the remainder-one calculations used as precedents. Their paper credits Narayana for the lattice-path result and Kim and Stanton for solving Stanley’s problem about an isomorphic interval. The frozen statement specifies the formula for remainders greater than one.",
+      "motivation": "Restricting the block sizes of an ordered partition by their remainder can give maximal chains of different lengths. The Möbius function records cancellation within each interval even in this setting.",
+      "statement": "What is the Möbius function of this poset? Prove the following exact formula for every interval. Define\n$$\nq=\\frac{d}{\\gcd(d,r)},\\qquad F_q(m)=(-1)^m\\frac{\\binom{qm}{m}}{(q-1)m+1}.\n$$\nFor genuine partitions $\\pi\\le\\omega=(B_1,\\ldots,B_\\ell)$, let $t_j$ be the number of blocks of $\\pi$ contained in $B_j$. Then $t_j\\equiv1\\pmod q$ and\n$$\n\\mu(\\pi,\\omega)=\\prod_{j=1}^{\\ell}F_q\\!\\left(\\frac{t_j-1}{q}\\right).\n$$\nFor every positive $s\\equiv r\\pmod d$, define\n$$\nT_{d,r}(s)=\n\\sum_{\\substack{k\\ge1,\\ a_1+\\cdots+a_k=s\\\\a_i\\ge1,\\ a_i\\equiv r\\pmod d}}\n\\frac{s!}{a_1!\\cdots a_k!}\\,\nF_q\\!\\left(\\frac{k-1}{q}\\right).\n$$\nwhere the sum is over ordered lists of sizes and $k\\equiv1\\pmod q$ for each summand. For a genuine upper endpoint $\\omega=(B_1,\\ldots,B_\\ell)$ we have\n$$\n\\mu(\\hat0,\\omega)=-\\prod_{j=1}^{\\ell}T_{d,r}(|B_j|).\n$$\nAlso $\\mu(\\hat0,\\hat0)=1$. Extend by zero on pairs $x\\nleq y$. In particular, when the one-block top exists, $\\mu(\\hat0,([n]))=-T_{d,r}(n)$.",
+      "title": "Sagan and Sundaram’s Question 6.7 on the Möbius function of remainder-restricted ordered partitions"
+    },
+    "zh": {
+      "contribution": "两端都是真实分拆时，上端的每个块贡献一个带符号的 Fuss–Catalan 因子。下端是新增底时，对每个上端块的有序细化作加权求和。即使偏序没有单块顶，该公式也给出所有区间的值。",
+      "credit": "Bruce E. Sagan 与 Sheila Sundaram 提出原问，并给出了供本题借鉴的余数一计算。原论文还将格路径结果归功于 Narayana，并注明 Kim 与 Stanton 解答了 Stanley 针对同构区间提出的问题。冻结题面给出余数大于一时的精确公式。",
+      "motivation": "按块大小的余数限制有序分拆，所得偏序的极大链可能长短不同。Möbius 函数仍能刻画每个区间内的抵消。",
+      "statement": "求该偏序的 Möbius 函数。证明以下公式给出所有区间上的精确值。记\n$$\nq=\\frac{d}{\\gcd(d,r)},\\qquad F_q(m)=(-1)^m\\frac{\\binom{qm}{m}}{(q-1)m+1}.\n$$\n对真实分拆 $\\pi\\le\\omega=(B_1,\\ldots,B_\\ell)$，设 $t_j$ 是 $B_j$ 内所含的 $\\pi$ 的块数。则 $t_j\\equiv1\\pmod q$，且\n$$\n\\mu(\\pi,\\omega)=\\prod_{j=1}^{\\ell}F_q\\!\\left(\\frac{t_j-1}{q}\\right).\n$$\n对每个满足 $s\\equiv r\\pmod d$ 的正整数 $s$，记\n$$\nT_{d,r}(s)=\n\\sum_{\\substack{k\\ge1,\\ a_1+\\cdots+a_k=s\\\\a_i\\ge1,\\ a_i\\equiv r\\pmod d}}\n\\frac{s!}{a_1!\\cdots a_k!}\\,\nF_q\\!\\left(\\frac{k-1}{q}\\right).\n$$\n其中求和遍历有序的块大小列表，每项均有 $k\\equiv1\\pmod q$。对真实上端 $\\omega=(B_1,\\ldots,B_\\ell)$，有\n$$\n\\mu(\\hat0,\\omega)=-\\prod_{j=1}^{\\ell}T_{d,r}(|B_j|).\n$$\n另有 $\\mu(\\hat0,\\hat0)=1$，且在 $x\\nleq y$ 时约定 $\\mu(x,y)=0$。特别地，若存在单块顶，则 $\\mu(\\hat0,([n]))=-T_{d,r}(n)$。",
+      "title": "Sagan 与 Sundaram 的问题 6.7 首问：按块大小余数限制的有序分拆的 Möbius 函数"
+    }
+  },
+  "repository": "lean4human/L4H-20261214-094958-F3E0-SaganSundaramQuestion67Mobius",
+  "review_scope": {
+    "boundary_cases": "n = 0 或 0 < n < r 时只含新增底。真实对角的因子都为一，新增底对角值为一，非顺序对延拓为零。单块顶恰在 n 正且同余 r 时存在，n = 4、d = 3、r = 2 给出有真实元素而无单块顶的情形。",
+    "correspondence": {
+      "conclusion": "候选函数在真实区间取 Fuss–Catalan 因子乘积，在新增底到真实元素取多项式加权块和的负乘积，并给出底对角和零延拓。",
+      "correspondence": "冻结英文题面、出处和假设与 README 逐字相同。中英登记文本四处展示公式逐字符相同，逐句核对了端点量词、正尺寸、有序列表、同余、总负号、对角和零延拓。目标的右卷积等式唯一确定同一候选函数。",
+      "definitions": "论文第 2–3 页给出有序分拆、连续并块及零标签约定，第 32 页明确用诱导细化序。冻结目标通过有限前缀链、相邻差、反向包含及外加底实现这些定义。",
+      "hypotheses": "按标准余数代表元取 1 < r < d，n 为任意非负整数。每个真实块都必须非空且大小模 d 余 r，只有单块推论要求 n > 0 且 n ≡ r 模 d。",
+      "reviewer": "site-review-HRrRQjovIuDL_v7MG2L9mT9lKiUHZN2ZPbYs09OERAU",
+      "scope": "原题首句是一个独立的全区间求值问题，冻结命题给出其精确候选答案。问题 6.7 随后的可壳性和同调表示各有独立问句。",
+      "source_statement": "arXiv:2506.23355v3 第 6 节印刷页及 PDF 第 41 页页首，问题 6.7 的第一句问块大小余数大于一的有序分拆偏序的 Möbius 函数。模数、所加底以及非分次例子见第 40 页末段。"
+    },
+    "dependencies": "第 37 页 Fuss–Catalan 生成函数或定理 6.4 的单块上端情形提供局部因子，第 38 页式（48）及定理 6.5(a) 提供余数一先例。定理 2.4 与固定上游的第 2.5 问解答使用整除块大小。冻结目标仅导入 Mathlib，经静态审读。",
+    "domains": "Fin n 与 [n] 由加一重标同构。有限切点族编码真实有序分拆，块数和块大小使用自然数，所有 Möbius 值在整数中计算。最大公因数整除 d，指标除以 q 的整除性由同余推出，Fuss–Catalan 商与阶乘商分别由格路径和有序分拆计数保证精确。",
+    "nonvacuity": "在 d = 4、r = 2、n = 6 的偏序里，三块大小二可并成一个大小六的块。真实严格区间的值是负一，新增底到顶的值是 89。d = 4、r = 2、n = 12 时也有两个独立非平凡因子的区间，其 Möbius 值为一。",
+    "preparer": "site-publication-853dc94ef067d19811379fc0a35a5241aa21023f",
+    "reviewer": "site-review-HRrRQjovIuDL_v7MG2L9mT9lKiUHZN2ZPbYs09OERAU",
+    "source_sha256": "62553f6cad522cf47cd59448390528dd7601659747cd1d13558f62ccb5a29255",
+    "target_digest": "85fbd2d0188e33188b1efa2d4319501ddc69b2bfb536bf3e56b27ccb2a3baa80"
+  },
+  "schema": "mathesis.paper-target-proposal.v1",
+  "source": {
+    "authors": [
+      "Bruce E. Sagan",
+      "Sheila Sundaram"
+    ],
+    "locator": "Section 6, top of printed and PDF page 41, first sentence of Question 6.7. Read with the paragraph after Question 6.6 on the preceding page.",
+    "path": "README.md",
+    "prior_credit": "Sagan and Sundaram posed the question and computed the one-block upper intervals and bottom-to-top values for remainder one in Section 6. The finite product and multinomial sum above give the exact values for the residue range asked about in Question 6.7.",
+    "revision": "853dc94ef067d19811379fc0a35a5241aa21023f",
+    "sha256": "62553f6cad522cf47cd59448390528dd7601659747cd1d13558f62ccb5a29255"
+  },
+  "source_digest": "62553f6cad522cf47cd59448390528dd7601659747cd1d13558f62ccb5a29255",
+  "sources": {
+    "README.md": {
+      "sha256": "62553f6cad522cf47cd59448390528dd7601659747cd1d13558f62ccb5a29255"
+    }
+  },
+  "target": {
+    "lean": "import Mathlib\n\nopen scoped BigOperators\n\n/-- Add the two endpoint sets to the proper cumulative prefixes. -/\ndef saganSundaram67Endpoints {n : ℕ} (cuts : Finset (Finset (Fin n))) :\n    Finset (Finset (Fin n)) :=\n  insert ∅ (insert Finset.univ cuts)\n\n/-- A block is the difference between two successive prefixes. -/\nnoncomputable def saganSundaram67Gaps {n : ℕ} (cuts : Finset (Finset (Fin n))) :\n    Finset (Finset (Fin n) × Finset (Fin n)) := by\n  classical\n  let endpoints := saganSundaram67Endpoints cuts\n  exact (endpoints.product endpoints).filter fun (a, b) =>\n    a ⊂ b ∧ ¬ ∃ c ∈ endpoints, a ⊂ c ∧ c ⊂ b\n\ndef saganSundaram67Valid (d r n : ℕ) (cuts : Finset (Finset (Fin n))) : Prop :=\n  0 < n ∧\n    (∀ a ∈ cuts, a.Nonempty ∧ a ≠ Finset.univ) ∧\n    (∀ a ∈ cuts, ∀ b ∈ cuts, a ⊆ b ∨ b ⊆ a) ∧\n    (∀ p ∈ saganSundaram67Gaps cuts, (p.2.card - p.1.card) % d = r)\n\n/-- A coarsening forgets cuts. The new bottom is supplied by `WithBot`. -/\nabbrev SaganSundaram67Poset (d r n : ℕ) :=\n  WithBot {cuts : OrderDual (Finset (Finset (Fin n))) // saganSundaram67Valid d r n cuts}\n\n/-- The signed Fuss–Catalan factor with arity q and index m. -/\ndef saganSundaram67Factor (q m : ℕ) : ℤ :=\n  (-1 : ℤ) ^ m * Int.ofNat ((q * m).choose m / ((q - 1) * m + 1))\n\n/-- For an admissible size s, sum the signed factors over the ordered\npartitions of a block of size s, using multinomial multiplicities. -/\nnoncomputable def saganSundaram67BlockSum (d r q s : ℕ) : ℤ := by\n  classical\n  exact ∑ k ∈ Finset.Icc 1 s,\n    saganSundaram67Factor q ((k - 1) / q) *\n      (∑ sizes : Fin k → Fin (s + 1),\n        if (∀ i, 0 < (sizes i).val ∧ (sizes i).val % d = r) ∧\n            (∑ i, (sizes i).val) = s then\n          Int.ofNat (s.factorial / ∏ i, ((sizes i).val).factorial)\n        else 0)\n\n/-- The proposed value at every pair, extended by zero off the order relation. -/\nnoncomputable def saganSundaram67Formula {d r n : ℕ}\n    (x y : SaganSundaram67Poset d r n) : ℤ := by\n  classical\n  let q := d / Nat.gcd d r\n  exact if x ≤ y then\n    match x, y with\n    | none, none => 1\n    | some _, none => 0\n    | none, some b =>\n        -(∏ p ∈ saganSundaram67Gaps b.val,\n          saganSundaram67BlockSum d r q (p.2.card - p.1.card))\n    | some a, some b =>\n        ∏ p ∈ saganSundaram67Gaps b.val,\n          saganSundaram67Factor q\n            (((a.val : Finset (Finset (Fin n))).filter\n              (fun c => p.1 ⊂ c ∧ c ⊂ p.2)).card / q)\n  else 0\n\n/-- The explicit formula is the inverse of the zeta function. Since the\nformula vanishes off the order relation, the interval sum suffices. -/\nnoncomputable def wishpool_target_prop : Prop := by\n  classical\n  exact ∀ (d r n : ℕ), 1 < r → r < d →\n    ∀ x z : SaganSundaram67Poset d r n, x ≤ z →\n      (∑ y ∈ (Finset.univ.filter fun y => x ≤ y ∧ y ≤ z),\n        saganSundaram67Formula y z) = (if x = z then 1 else 0)\n",
+    "state": "preparing",
+    "target_digest": "85fbd2d0188e33188b1efa2d4319501ddc69b2bfb536bf3e56b27ccb2a3baa80"
+  },
+  "target_id": "proposition"
+}
