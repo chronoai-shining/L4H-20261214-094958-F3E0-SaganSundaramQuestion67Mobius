@@ -13,11 +13,11 @@
     "proposition": {
       "kind": "open-question",
       "state": "preparing",
-      "target_digest": "85fbd2d0188e33188b1efa2d4319501ddc69b2bfb536bf3e56b27ccb2a3baa80",
+      "target_digest": "618a3a3df9a953271f2212947ad92b394af4b04447ada6ef10b2a3530c7912d7",
       "source": {
-        "revision": "853dc94ef067d19811379fc0a35a5241aa21023f",
+        "revision": "01dde58d0d7f52f2cdfae865c634203bb434109c",
         "path": "README.md",
-        "sha256": "62553f6cad522cf47cd59448390528dd7601659747cd1d13558f62ccb5a29255",
+        "sha256": "92a4442f5968d5f0d9a747e6d957ecf9c877082d0eb1f260124d0cd35d371084",
         "authors": [
           "Bruce E. Sagan",
           "Sheila Sundaram"
