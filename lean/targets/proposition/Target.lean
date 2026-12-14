@@ -25,6 +25,14 @@ def saganSundaram67Valid (d r n : ℕ) (cuts : Finset (Finset (Fin n))) : Prop :
 abbrev SaganSundaram67Poset (d r n : ℕ) :=
   WithBot {cuts : OrderDual (Finset (Finset (Fin n))) // saganSundaram67Valid d r n cuts}
 
+/-- Enumerate valid cut families together with the adjoined bottom. -/
+noncomputable instance saganSundaram67PosetFintype (d r n : ℕ) :
+    Fintype (SaganSundaram67Poset d r n) := by
+  letI : DecidablePred (saganSundaram67Valid d r n) := Classical.decPred _
+  change Fintype (Option {cuts : Finset (Finset (Fin n)) //
+    saganSundaram67Valid d r n cuts})
+  infer_instance
+
 /-- The signed Fuss–Catalan factor with arity q and index m. -/
 def saganSundaram67Factor (q m : ℕ) : ℤ :=
   (-1 : ℤ) ^ m * Int.ofNat ((q * m).choose m / ((q - 1) * m + 1))
